@@ -1,0 +1,50 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+eggs/
+*.egg
+*.egg-info
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Editors
+.idea/                  # JetBrains IDEs (PyCharm, IntelliJ IDEA)
+.vscode/                # VS Code
+*.swp                   # Vim swap files
+*.swo                   # Vim swap files
+*~                      # Emacs backup files
+.DS_Store               # macOS specific
+Thumbs.db               # Windows specific
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Tests
+.pytest_cache/
+
+# MyPy
+.mypy_cache/
+
+# Logs and databases
+*.log
+*.sqlite3
+*.db
+
+# OS generated files
+.Trash-*/

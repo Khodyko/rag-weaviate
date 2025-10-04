@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Вопрос-Ответ</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+            color: #333;
+            text-align: center; /* Center text */
+        }
+        h1 {
+            color: #444;
+        }
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #6c757d; /* Gray button */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #5a6268; /* Darker gray on hover */
+        }
+        #response {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #444;
+            width: 70%; /* Match the table width */
+            margin-left: auto;
+            margin-right: auto;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+            display: none; /* Hidden initially */
+        }
+        table {
+            width: 70%; /* Adjust table width */
+            margin: 20px auto; /* Center table */
+            border-collapse: collapse;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #6c757d; /* Gray header */
+            color: white;
+        }
+        td:first-child {
+            width: 30%; /* Wider ID column */
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9; /* Light gray for even rows */
+        }
+        tr:hover {
+            background-color: #e2e2e2; /* Slightly darker gray on hover */
+        }
+        .spinner {
+            display: none;
+            border: 4px solid #f3f3f3; /* Light gray */
+            border-top: 4px solid #3498db; /* Blue */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<h1>Задайте вопрос</h1>
+<input type="text" id="questionInput" placeholder="Ваш вопрос" />
+<button id="askBtn">Задать</button>
+<div class="spinner" id="spinner"></div>
+
+<div id="response"></div> <!-- Read-only response field -->
+
+<table id="docInfo" style="display:none;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Текст</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+document.getElementById('askBtn').onclick = submitQuestion;
+document.getElementById('questionInput').addEventListener('keypress', function(event) {
+    if (event.key === 'Enter') {
+        submitQuestion();
+    }
+});
+
+function submitQuestion() {
+    const questionInput = document.getElementById('questionInput');
+    const question = questionInput.value;
+
+    // Disable input and button while waiting
+    questionInput.disabled = true;
+    document.getElementById('askBtn').disabled = true;
+    document.getElementById('spinner').style.display = 'inline-block'; // Show spinner
+
+    fetch('/ask', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({question: question})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('response').innerText = "Ответ llm: " + data.answer;
+        document.getElementById('response').style.display = 'block'; // Show response field
+
+        // Display doc_ids and corresponding texts in the table
+        const docInfoTable = document.getElementById('docInfo');
+        const tbody = docInfoTable.querySelector('tbody');
+        tbody.innerHTML = ''; // Clear previous content
+
+        for (const [doc_id, text] of Object.entries(data.doc_texts)) {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${doc_id}</td><td>${text}</td>`;
+            tbody.appendChild(row);
+        }
+
+        // Show the table
+        docInfoTable.style.display = 'table';
+    })
+    .finally(() => {
+        // Re-enable input and button, hide spinner
+        questionInput.disabled = false;
+        document.getElementById('askBtn').disabled = false;
+        document.getElementById('spinner').style.display = 'none'; // Hide spinner
+    });
+}
+</script>
+</body>
+</html>
